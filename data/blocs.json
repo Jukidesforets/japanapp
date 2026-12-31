@@ -1,0 +1,434 @@
+{
+ "blocs": [
+  {
+   "n": 1,
+   "titre": "Le sac renversé",
+   "technique": "La boîte : le bureau, le sac, le livre et le portefeuille sont des boîtes. Dessine un rectangle, un deuxième décalé derrière, et relie leurs coins.",
+   "scene": "Un sac posé sur un bureau s'est renversé, et tout ce qu'il contenait glisse vers le bord.",
+   "devant": null,
+   "dessin": [
+    {
+     "id": "v172",
+     "role": "Il est couché sur le côté, ouvert : c'est lui qui a tout renversé."
+    },
+    {
+     "id": "v417",
+     "role": "La grande boîte sur laquelle tout tombe."
+    },
+    {
+     "id": "v610",
+     "role": "Il dépasse encore à moitié du sac."
+    },
+    {
+     "id": "v276",
+     "role": "Il est au bord du bureau, prêt à tomber."
+    },
+    {
+     "id": "v095",
+     "role": "Il a roulé le plus loin, à moitié dans le vide."
+    }
+   ],
+   "cartes": [
+    {
+     "id": "v268",
+     "aide": "こ : la chose est près de moi."
+    },
+    {
+     "id": "v368",
+     "aide": "そ : la chose est près de toi."
+    }
+   ],
+   "kanji": "本",
+   "astuce": "C'est un arbre 木 avec un trait en bas, à la racine : l'origine. Écris-le en grand sur la couverture du livre."
+  },
+  {
+   "n": 2,
+   "titre": "Jour de pluie devant la poste",
+   "technique": "Le cylindre et le cône : le parapluie ouvert est un cône, la personne et ses jambes sont des cylindres.",
+   "scene": "Devant un bureau de poste, une personne sans parapluie se fait tremper, tandis qu'une autre est à l'abri.",
+   "devant": null,
+   "dessin": [
+    {
+     "id": "v037",
+     "role": "Des traits en biais sur toute la feuille."
+    },
+    {
+     "id": "v160",
+     "role": "Le cône ouvert de la personne au sec."
+    },
+    {
+     "id": "v601",
+     "role": "Celui de la personne sans parapluie : il dégouline."
+    },
+    {
+     "id": "v221",
+     "role": "Celles de cette même personne, plantées dans une flaque."
+    },
+    {
+     "id": "v678",
+     "role": "Le bâtiment derrière, avec le symbole 〒 sur la façade."
+    }
+   ],
+   "cartes": [
+    {
+     "id": "v043",
+     "aide": "あ : la chose est loin de nous deux."
+    },
+    {
+     "id": "v475",
+     "aide": "ど : la question, « laquelle de ces choses ? »."
+    }
+   ],
+   "kanji": "雨",
+   "astuce": "Un toit avec quatre gouttes dessous, comme une fenêtre sous la pluie. Dessine-le dans la vitre de la poste."
+  },
+  {
+   "n": 3,
+   "titre": "Au marché",
+   "technique": "L'ovale et la boule : le poisson est un ovale, les légumes sont des boules.",
+   "scene": "Une cliente devant un étal demande le prix d'un morceau de viande, dont l'étiquette est perchée tout en haut.",
+   "devant": null,
+   "dessin": [
+    {
+     "id": "v277",
+     "role": "Un ovale posé sur la glace, à gauche de l'étal."
+    },
+    {
+     "id": "v498",
+     "role": "Le morceau au centre, celui qui intéresse la cliente."
+    },
+    {
+     "id": "v668",
+     "role": "Un panier de boules (tomates, chou) à droite."
+    },
+    {
+     "id": "v379",
+     "role": "L'étiquette est plantée sur un très haut bâton : le prix est haut."
+    },
+    {
+     "id": "v051",
+     "role": "La bulle de la cliente : 「いくら？」"
+    }
+   ],
+   "cartes": [
+    {
+     "id": "v252",
+     "aide": "こ comme これ, mais -こ = un lieu."
+    },
+    {
+     "id": "v361",
+     "aide": "そ comme それ, mais pour un lieu."
+    }
+   ],
+   "kanji": "円",
+   "astuce": "Écris 「1000円」 sur l'étiquette perchée. Sa forme rappelle une vitrine de caisse avec un comptoir à l'intérieur."
+  },
+  {
+   "n": 4,
+   "titre": "Le parc",
+   "technique": "Un arbre et des animaux en boules : l'arbre est un cylindre surmonté d'une boule ; pour le chat et le chien, une boule pour la tête, une autre pour le corps.",
+   "scene": "Dans un parc, un chien poursuit un chat réfugié dans un arbre, et un enfant essaie de rattraper le chien.",
+   "devant": null,
+   "dessin": [
+    {
+     "id": "v245",
+     "role": "Un chemin et un banc, pour poser le décor."
+    },
+    {
+     "id": "v189",
+     "role": "Au centre de la scène : tout tourne autour de lui."
+    },
+    {
+     "id": "v509",
+     "role": "Perché sur une branche, le poil hérissé."
+    },
+    {
+     "id": "v065",
+     "role": "Au pied de l'arbre, il aboie vers le haut."
+    },
+    {
+     "id": "v263",
+     "role": "Il court derrière le chien en tenant sa laisse."
+    }
+   ],
+   "cartes": [
+    {
+     "id": "v017",
+     "aide": "あ comme あれ, mais pour un lieu."
+    },
+    {
+     "id": "v457",
+     "aide": "ど = la question, -こ = un lieu."
+    }
+   ],
+   "kanji": "木",
+   "astuce": "Le kanji est un arbre : un tronc, une branche de chaque côté et des racines. Dessine le tronc de ton arbre en suivant sa forme."
+  },
+  {
+   "n": 5,
+   "titre": "Le soir à la maison",
+   "technique": "Combiner les formes : la pièce est une grande boîte vue de face, la télé une petite boîte, l'horloge un cercle.",
+   "scene": "Il est tard. Quelqu'un s'est endormi devant la télé restée allumée, et la lune brille par la fenêtre.",
+   "devant": null,
+   "dessin": [
+    {
+     "id": "v596",
+     "role": "La grande boîte qui contient toute la scène."
+    },
+    {
+     "id": "v631",
+     "role": "En haut à droite, avec la lune dedans."
+    },
+    {
+     "id": "v456",
+     "role": "Accrochée au mur, elle indique 11 h."
+    },
+    {
+     "id": "v437",
+     "role": "Allumée, mais personne ne la regarde."
+    },
+    {
+     "id": "v510",
+     "role": "La personne endormie sur le canapé."
+    }
+   ],
+   "cartes": [
+    {
+     "id": "v395",
+     "aide": "À ne pas confondre avec どれ (lequel)."
+    },
+    {
+     "id": "v060",
+     "aide": "Le seul mot de la liste sans famille."
+    }
+   ],
+   "kanji": "月",
+   "astuce": "C'était à l'origine le dessin d'un croissant de lune. Écris-le à côté de la lune, dans la fenêtre."
+  },
+  {
+   "n": 6,
+   "titre": "Le réveil",
+   "technique": "Devant et derrière : dessine l'objet de devant en entier, puis seulement la partie visible de celui de derrière.",
+   "scene": "Une personne vient de se lever. Devant elle, la table du petit-déjeuner, et le soleil entre par la fenêtre.",
+   "devant": "La tasse cache une partie du journal posé à plat derrière elle.",
+   "dessin": [
+    {
+     "id": "v105",
+     "role": "La personne qui s'étire en bâillant, les bras en l'air."
+    },
+    {
+     "id": "v013",
+     "role": "La table entière, au premier plan."
+    },
+    {
+     "id": "v552",
+     "role": "Une tranche dans l'assiette, croquée d'un côté."
+    },
+    {
+     "id": "v251",
+     "role": "La tasse fumante, devant le journal."
+    },
+    {
+     "id": "v327",
+     "role": "Plié à plat, à moitié caché par la tasse."
+    }
+   ],
+   "cartes": [
+    {
+     "id": "v012",
+     "aide": ""
+    },
+    {
+     "id": "v204",
+     "aide": ""
+    },
+    {
+     "id": "v618",
+     "aide": ""
+    }
+   ],
+   "kanji": "日",
+   "astuce": "À l'origine, un soleil avec un point au centre, devenu carré. Dessine le soleil dans la fenêtre et écris 日 dedans."
+  },
+  {
+   "n": 7,
+   "titre": "Au café",
+   "technique": "Devant et derrière.",
+   "scene": "Dans un café, une personne lit un magazine, une tasse de thé devant elle.",
+   "devant": "Le magazine ouvert cache le bas de son visage : on ne voit plus que ses yeux.",
+   "dessin": [
+    {
+     "id": "v197",
+     "role": "Le décor : le comptoir au fond, l'enseigne sur la vitre."
+    },
+    {
+     "id": "v564",
+     "role": "La cliente assise à la table."
+    },
+    {
+     "id": "v690",
+     "role": "Ce qu'elle fait : elle est plongée dans sa lecture."
+    },
+    {
+     "id": "v283",
+     "role": "Ouvert devant elle, il cache son visage."
+    },
+    {
+     "id": "v115",
+     "role": "La tasse sur la table, qu'elle a oublié de boire."
+    }
+   ],
+   "cartes": [
+    {
+     "id": "v193",
+     "aide": ""
+    },
+    {
+     "id": "v515",
+     "aide": ""
+    },
+    {
+     "id": "v411",
+     "aide": ""
+    }
+   ],
+   "kanji": "人",
+   "astuce": "Deux traits qui s'appuient l'un sur l'autre, comme une personne qui marche. Dessine les jambes de la cliente en forme de 人."
+  },
+  {
+   "n": 8,
+   "titre": "Balade à la montagne",
+   "technique": "Devant et derrière.",
+   "scene": "Sur un chemin de montagne, une personne s'arrête pour prendre une photo, à côté de son vélo.",
+   "devant": "Les montagnes se superposent : celle de devant en entier, celles de derrière dépassent au-dessus.",
+   "dessin": [
+    {
+     "id": "v674",
+     "role": "Trois sommets au fond, l'un derrière l'autre."
+    },
+    {
+     "id": "v438",
+     "role": "Un grand soleil et pas un nuage : il fait beau."
+    },
+    {
+     "id": "v302",
+     "role": "Posé contre un rocher, au premier plan."
+    },
+    {
+     "id": "v042",
+     "role": "La personne est descendue de son vélo et marche sur le chemin."
+    },
+    {
+     "id": "v311",
+     "role": "Elle lève son appareil photo vers les sommets."
+    }
+   ],
+   "cartes": [
+    {
+     "id": "v016",
+     "aide": ""
+    },
+    {
+     "id": "v200",
+     "aide": ""
+    },
+    {
+     "id": "v354",
+     "aide": ""
+    }
+   ],
+   "kanji": "山",
+   "astuce": "Trois pics, celui du milieu plus haut. Dessine tes trois sommets exactement dans cette forme."
+  },
+  {
+   "n": 9,
+   "titre": "En ville",
+   "technique": "Devant et derrière.",
+   "scene": "Une rue avec un immense grand magasin, une banque et un restaurant.",
+   "devant": "Le restaurant, plus proche de toi, cache le bas du grand magasin.",
+   "dessin": [
+    {
+     "id": "v627",
+     "role": "La rue entière, avec son trottoir."
+    },
+    {
+     "id": "v434",
+     "role": "Le bâtiment du fond, qui dépasse de partout."
+    },
+    {
+     "id": "v099",
+     "role": "Le grand magasin touche presque le haut de la feuille."
+    },
+    {
+     "id": "v214",
+     "role": "Un petit bâtiment à colonnes, à gauche."
+    },
+    {
+     "id": "v706",
+     "role": "Au premier plan, avec une table en terrasse."
+    }
+   ],
+   "cartes": [
+    {
+     "id": "v273",
+     "aide": ""
+    },
+    {
+     "id": "v455",
+     "aide": ""
+    },
+    {
+     "id": "v685",
+     "aide": ""
+    }
+   ],
+   "kanji": "大",
+   "astuce": "Une personne qui écarte les bras pour montrer « c'est grand comme ça ». Écris-le en énorme sur l'enseigne du grand magasin."
+  },
+  {
+   "n": 10,
+   "titre": "Le dîner",
+   "technique": "Devant et derrière.",
+   "scene": "Une personne dîne seule à table, avec un verre d'eau et une petite bouteille de saké.",
+   "devant": "Le bol de riz cache le bas de la bouteille de saké, posée derrière lui.",
+   "dessin": [
+    {
+     "id": "v555",
+     "role": "Le repas complet sur la table."
+    },
+    {
+     "id": "v393",
+     "role": "La personne porte une bouchée à sa bouche."
+    },
+    {
+     "id": "v527",
+     "role": "Les baguettes qu'elle tient pour manger."
+    },
+    {
+     "id": "v638",
+     "role": "Un grand verre, au premier plan."
+    },
+    {
+     "id": "v108",
+     "role": "Une petite bouteille, en partie cachée par le bol."
+    }
+   ],
+   "cartes": [
+    {
+     "id": "v447",
+     "aide": ""
+    },
+    {
+     "id": "v660",
+     "aide": ""
+    },
+    {
+     "id": "v543",
+     "aide": ""
+    }
+   ],
+   "kanji": "水",
+   "astuce": "Un trait central avec des éclaboussures de chaque côté. Dessine des gouttes qui jaillissent du verre en forme de 水."
+  }
+ ]
+}
