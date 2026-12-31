@@ -171,6 +171,8 @@ function makeQcm(id) {
 
 // ---------- Rendu ----------
 const $app = document.getElementById('app');
+// iOS fait défiler la page à l'ouverture du clavier : on garde le haut de l'écran visible.
+function focusTop(el) { el.focus({ preventScroll: true }); window.scrollTo(0, 0); setTimeout(() => window.scrollTo(0, 0), 300); }
 function h(html) { $app.innerHTML = html; window.scrollTo(0, 0); }
 function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function fmtWhen(t) {
@@ -194,56 +196,77 @@ function render() {
 }
 function bindGo() { $app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { ui.screen = b.dataset.go; render(); }); }
 
+// Accueil en deux sections : 1 · Dessiner, 2 · Réviser. Un seul bouton principal :
+// le bloc tant que celui du jour n'est pas fait, puis la révision.
+function estimateTotalBlocs() {
+  const n5 = VOCAB.filter(v => v.id.startsWith('v')).length;
+  const done = BLOCS.filter(x => blocDone(x.n));
+  const covered = new Set(done.flatMap(blocWords).filter(id => id.startsWith('v')));
+  return done.length + Math.ceil((n5 - covered.size) / MOTS_PAR_BLOC);
+}
 function home() {
+  const now = Date.now();
   const due = dueIds().length;
   const total = Object.keys(state.cards).length;
-  const words = Object.entries(state.cards).filter(([id]) => !isKanjiCard(id));
-  const known = words.filter(([, c]) => isAcquis(c)).length;
   const nd = nextDue();
+  const ndCount = nd ? Object.values(state.cards).filter(c => c.due > now && startOfDay(c.due) === startOfDay(nd)).length : 0;
   const nb = nextBloc();
-  const exportOld = total > 0 && Date.now() - (state.lastExport || state.created) > 7 * DAY;
+  const doneList = BLOCS.filter(x => blocDone(x.n)).sort((x, y) => state.blocs[y.n].done - state.blocs[x.n].done);
+  const last = doneList[0];
+  const doneToday = last && state.blocs[last.n].done >= startOfDay(now);
+  const exportOld = total > 0 && now - (state.lastExport || state.created) > 7 * DAY;
+  const blocFirst = !doneToday && nb;
+  const current = doneToday ? last.n : nb ? nb.n : BLOCS.length;
+  let dessin;
+  if (doneToday) {
+    const r = state.blocs[last.n];
+    dessin = `<div><span class="done-pill">✓ Bloc ${last.n} fait</span></div>
+      <div class="muted">${r.ok} mots sur ${blocWords(last).length} retrouvés.${nb ? ` Prochain : bloc ${nb.n}, ${esc(nb.titre)}.` : ''}</div>
+      ${nb ? `<button class="link" data-bloc="${nb.n}">Faire le bloc ${nb.n} en avance</button>` : ''}`;
+  } else if (nb) {
+    dessin = `<div class="muted">Bloc du jour</div>
+      <h2>Bloc ${nb.n} : ${esc(nb.titre)}</h2>
+      <div class="muted">${nb.dessin.length} mots à dessiner · ${nb.cartes.length} en cartes · kanji <span class="jp">${esc(nb.kanji)}</span> · 15 min</div>
+      <button class="primary" data-bloc="${nb.n}">Commencer le bloc ${nb.n}</button>`;
+  } else {
+    dessin = `<h2>Tous les blocs prévus sont faits</h2><div class="muted">Les blocs suivants arrivent bientôt.</div>`;
+  }
+  const revCls = blocFirst ? '' : 'primary';
+  let revision;
+  if (due) {
+    revision = `<div class="row" style="align-items:flex-end"><div style="flex:none" class="count">${due}</div><div>${due === 1 ? 'mot à revoir' : 'mots à revoir'} aujourd'hui</div></div>
+      <div class="muted">Des mots déjà appris (Genki, blocs faits) qui reviennent juste avant que tu les oublies.</div>
+      <button class="${revCls}" data-start>Réviser ${due === 1 ? 'le mot' : `les ${due} mots`}</button>`;
+  } else if (total) {
+    revision = `<h2>Rien à revoir 🎉</h2>
+      ${nd ? `<div class="muted">Prochaine révision ${fmtWhen(nd)} (${ndCount} ${ndCount > 1 ? 'mots' : 'mot'}).</div>` : ''}
+      <button data-practice>S'entraîner quand même</button>`;
+  } else {
+    revision = `<h2>Rien à revoir pour l'instant</h2><div class="muted">Les mots de tes blocs arriveront ici.</div>`;
+  }
   h(`
-    <div class="top"><h1>Révisions N5</h1><button class="link" data-go="backup">Sauvegarde</button></div>
+    <div class="top"><h1>N5 · bloc ${current} sur ~${estimateTotalBlocs()}</h1><span></span></div>
     ${ui.flash ? `<div class="notice">${esc(ui.flash)}</div>` : ''}
-    <section class="panel bloc-next">
-      ${nb ? `<div class="muted">Prochain bloc</div>
-        <h2>Bloc ${nb.n} : ${esc(nb.titre)}</h2>
-        <div class="muted">${nb.dessin.length} mots à dessiner, ${nb.cartes.length} en cartes, kanji <span class="jp">${esc(nb.kanji)}</span></div>
-        <button class="primary" data-bloc="${nb.n}">Ouvrir le bloc ${nb.n}</button>`
-        : `<h2>Tous les blocs prévus sont faits</h2><div class="muted">Les blocs suivants arrivent bientôt.</div>`}
-      <button class="link" data-go="blocs">Tous les blocs</button>
-    </section>
-    <section class="panel">
-      <div class="big">${due}</div>
-      <div>${due === 1 ? 'révision due' : 'révisions dues'}</div>
-      ${due === 0 && nd ? `<div class="muted">Prochaine révision ${fmtWhen(nd)}</div>` : ''}
-    </section>
-    <div class="stats">
-      <section class="panel"><h2>${words.length}</h2><div class="muted">mots en révision</div></section>
-      <section class="panel"><h2>${known}</h2><div class="muted">mots acquis</div></section>
-    </div>
-    <div>
-      <div class="muted" style="margin-bottom:6px">Mode de révision</div>
-      <div class="seg" role="group">
-        <button data-mode="clavier" aria-pressed="${state.mode === 'clavier'}">Clavier</button>
-        <button data-mode="rapide" aria-pressed="${state.mode === 'rapide'}">Rapide</button>
-      </div>
-    </div>
+    <div class="sec-title">1 · Dessiner</div>
+    <section class="panel sec">${dessin}<button class="link" data-go="blocs">Tous les blocs</button></section>
+    <div class="sec-title">2 · Réviser</div>
+    <section class="panel sec">${revision}</section>
     ${exportOld ? `<div class="notice">Pense à exporter ta sauvegarde : sur iPhone, les données d'un site peuvent être effacées. <button class="link" data-go="backup">Exporter</button></div>` : ''}
-    <div class="sticky">
-      ${due || !total ? `<button class="primary" data-start ${due ? '' : 'disabled'}>Réviser${due ? ` (${due})` : ''}</button>`
-        : `<button class="primary" data-practice>S'entraîner (${Math.min(total, PRACTICE)} cartes)</button>
-           <div class="muted" style="text-align:center">Rien à réviser pour l'instant : l'entraînement ne change pas tes dates de révision.</div>`}
-      <div class="row"><button data-go="add">+ Mot Genki</button><button data-go="progress">Progression</button></div>
-    </div>`);
-  $app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { state.mode = b.dataset.mode; save(); home(); });
+    <div class="foot"><button class="link" data-go="add">+ Mot Genki</button><button class="link" data-go="progress">Progression</button><button class="link" data-go="backup">Sauvegarde</button></div>`);
   bindGo();
   $app.querySelectorAll('[data-bloc]').forEach(b => b.onclick = () => { ui.bloc = +b.dataset.bloc; ui.screen = 'bloc'; render(); });
-  const s = $app.querySelector('[data-start]');
-  if (s) s.onclick = () => startSession(false);
+  const st = $app.querySelector('[data-start]');
+  if (st) st.onclick = () => startSession(false);
   const pr = $app.querySelector('[data-practice]');
   if (pr) pr.onclick = () => startSession(true);
   ui.flash = '';
+}
+
+// Bouton de l'écran de révision pour passer du mode Clavier au mode Rapide.
+function modeBtn() { return `<button class="link" id="mode">${state.mode === 'clavier' ? 'Clavier' : 'Rapide'} ⇄</button>`; }
+function bindMode(rerender) {
+  const m = $app.querySelector('#mode');
+  if (m) m.onclick = () => { state.mode = state.mode === 'clavier' ? 'rapide' : 'clavier'; save(); rerender(); };
 }
 
 // ---------- Écran d'un bloc ----------
@@ -326,18 +349,19 @@ function recallScreen() {
     controls = `<div class="row"><button class="ko" id="no">Pas encore</button><button class="ok" id="yes">Je savais</button></div>`;
   }
   h(`
-    <div class="top"><button class="link" id="quit">‹ Arrêter</button><span class="muted" style="text-align:right">Rappel bloc ${r.n}${r.practice ? ' (entraînement)' : ''} · ${r.i + 1} / ${r.items.length}</span></div>
+    <div class="top"><button class="link" id="quit">‹ Arrêter</button>${r.revealed ? '' : modeBtn()}<span class="muted" style="text-align:right">Rappel bloc ${r.n}${r.practice ? ' (entraînement)' : ''} · ${r.i + 1} / ${r.items.length}</span></div>
     <div class="progress"><div style="width:${pct}%"></div></div>
-    <section class="card">
+    <section class="card${kb && !r.revealed ? ' compact' : ''}">
       <div class="fr" style="font-size:30px">${esc(v.fr)}</div>
       ${d ? `<div class="muted">${r.hint || r.revealed ? `Dans ta scène : ${esc(d.role)}` : '<button class="link" id="hint">Indice : son rôle dans la scène</button>'}</div>` : '<div class="muted">Mot en cartes</div>'}
       <div lang="ja">${back}</div>
     </section>
-    <div class="sticky">${controls}</div>`);
+    <div class="${kb && !r.revealed ? 'typing' : 'sticky'}">${controls}</div>`);
   $app.querySelector('#quit').onclick = () => {
     if (r.i && !r.practice && !confirm('Arrêter le rappel ? Le bloc ne sera pas validé.')) return;
     ui.screen = 'bloc'; render();
   };
+  bindMode(recallScreen);
   const hint = $app.querySelector('#hint');
   if (hint) hint.onclick = () => { r.hint = true; recallScreen(); };
   const next = ok => { r.results[id] = ok; r.i++; r.revealed = false; r.hint = false; r.answer = ''; r.verdict = null; recallScreen(); };
@@ -345,7 +369,7 @@ function recallScreen() {
   if (show) show.onclick = () => { r.revealed = true; r.verdict = null; r.answer = ''; recallScreen(); };
   if (kb && !r.revealed) {
     const inp = $app.querySelector('#ans');
-    inp.focus();
+    focusTop(inp);
     const check = () => { r.answer = inp.value.trim(); if (!r.answer) return; r.verdict = jpCorrect(r.answer, v); r.revealed = true; recallScreen(); };
     $app.querySelector('#f').onsubmit = e => { e.preventDefault(); check(); };
     $app.querySelector('#check').onclick = check;
@@ -564,6 +588,8 @@ function reviewScreen() {
       ${first(v.kana) !== disp(v) ? `<div class="kana">${esc(first(v.kana))}</div>` : ''}
       <div class="fr">${esc(v.fr)}</div>
       <div class="muted">${BLOC_OF[id] ? `Bloc ${BLOC_OF[id]}` : v.custom ? 'Mot perso' : v.l ? `Genki leçon ${v.l}` : 'Liste N5'}</div>` : '';
+  // En mode clavier, le mot et le champ restent en haut de l'écran pour rester visibles au-dessus du clavier.
+  const typing = state.mode === 'clavier' && !s.revealed;
   let controls;
   if (state.mode === 'clavier') {
     controls = s.revealed ? `
@@ -578,15 +604,16 @@ function reviewScreen() {
       <button class="primary" id="show">Voir la réponse</button>`;
   }
   h(`
-    <div class="top"><button class="link" id="quit">‹ Arrêter</button><span class="muted" style="text-align:right">${Math.min(s.i + 1, s.queue.length)} / ${s.queue.length}</span></div>
+    <div class="top"><button class="link" id="quit">‹ Arrêter</button>${s.revealed ? '' : modeBtn()}<span class="muted" style="text-align:right">${Math.min(s.i + 1, s.queue.length)} / ${s.queue.length}</span></div>
     <div class="progress"><div style="width:${pct}%"></div></div>
-    <section class="card" lang="ja"><div class="q">${esc(disp(v))}</div><div lang="fr">${back}</div></section>
-    <div class="sticky">${controls}</div>`);
+    <section class="card${typing ? ' compact' : ''}" lang="ja"><div class="q">${esc(disp(v))}</div><div lang="fr">${back}</div></section>
+    <div class="${typing ? 'typing' : 'sticky'}">${controls}</div>`);
   $app.querySelector('#quit').onclick = () => { ui.screen = s.ok + s.ko ? 'done' : 'home'; render(); };
+  bindMode(reviewScreen);
   if (state.mode === 'clavier') {
     if (!s.revealed) {
       const inp = $app.querySelector('#ans');
-      inp.focus();
+      focusTop(inp);
       const check = () => { s.answer = inp.value.trim(); if (!s.answer) return; s.verdict = isCorrect(s.answer, v.fr); s.revealed = true; reviewScreen(); };
       $app.querySelector('#f').onsubmit = e => { e.preventDefault(); check(); };
       $app.querySelector('#check').onclick = check;
