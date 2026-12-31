@@ -75,3 +75,6 @@ button.list-item { background: none; text-align: left; font-weight: 500; padding
 .tag.later { color: var(--muted); }
 select { width: 100%; font: inherit; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--text); }
 .newword { display: flex; flex-direction: column; gap: 10px; }
+/* Saisie au clavier : tout tient dans le haut de l'écran, au-dessus du clavier de l'iPhone. */
+.card.compact { flex: none; min-height: 0; padding: 20px 0 4px; }
+.typing { display: flex; flex-direction: column; gap: 10px; }

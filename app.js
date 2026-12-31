@@ -171,6 +171,8 @@ function makeQcm(id) {
 
 // ---------- Rendu ----------
 const $app = document.getElementById('app');
+// iOS fait défiler la page à l'ouverture du clavier : on garde le haut de l'écran visible.
+function focusTop(el) { el.focus({ preventScroll: true }); window.scrollTo(0, 0); setTimeout(() => window.scrollTo(0, 0), 300); }
 function h(html) { $app.innerHTML = html; window.scrollTo(0, 0); }
 function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function fmtWhen(t) {
@@ -328,12 +330,12 @@ function recallScreen() {
   h(`
     <div class="top"><button class="link" id="quit">‹ Arrêter</button><span class="muted" style="text-align:right">Rappel bloc ${r.n}${r.practice ? ' (entraînement)' : ''} · ${r.i + 1} / ${r.items.length}</span></div>
     <div class="progress"><div style="width:${pct}%"></div></div>
-    <section class="card">
+    <section class="card${kb && !r.revealed ? ' compact' : ''}">
       <div class="fr" style="font-size:30px">${esc(v.fr)}</div>
       ${d ? `<div class="muted">${r.hint || r.revealed ? `Dans ta scène : ${esc(d.role)}` : '<button class="link" id="hint">Indice : son rôle dans la scène</button>'}</div>` : '<div class="muted">Mot en cartes</div>'}
       <div lang="ja">${back}</div>
     </section>
-    <div class="sticky">${controls}</div>`);
+    <div class="${kb && !r.revealed ? 'typing' : 'sticky'}">${controls}</div>`);
   $app.querySelector('#quit').onclick = () => {
     if (r.i && !r.practice && !confirm('Arrêter le rappel ? Le bloc ne sera pas validé.')) return;
     ui.screen = 'bloc'; render();
@@ -345,7 +347,7 @@ function recallScreen() {
   if (show) show.onclick = () => { r.revealed = true; r.verdict = null; r.answer = ''; recallScreen(); };
   if (kb && !r.revealed) {
     const inp = $app.querySelector('#ans');
-    inp.focus();
+    focusTop(inp);
     const check = () => { r.answer = inp.value.trim(); if (!r.answer) return; r.verdict = jpCorrect(r.answer, v); r.revealed = true; recallScreen(); };
     $app.querySelector('#f').onsubmit = e => { e.preventDefault(); check(); };
     $app.querySelector('#check').onclick = check;
@@ -564,6 +566,8 @@ function reviewScreen() {
       ${first(v.kana) !== disp(v) ? `<div class="kana">${esc(first(v.kana))}</div>` : ''}
       <div class="fr">${esc(v.fr)}</div>
       <div class="muted">${BLOC_OF[id] ? `Bloc ${BLOC_OF[id]}` : v.custom ? 'Mot perso' : v.l ? `Genki leçon ${v.l}` : 'Liste N5'}</div>` : '';
+  // En mode clavier, le mot et le champ restent en haut de l'écran pour rester visibles au-dessus du clavier.
+  const typing = state.mode === 'clavier' && !s.revealed;
   let controls;
   if (state.mode === 'clavier') {
     controls = s.revealed ? `
@@ -580,13 +584,13 @@ function reviewScreen() {
   h(`
     <div class="top"><button class="link" id="quit">‹ Arrêter</button><span class="muted" style="text-align:right">${Math.min(s.i + 1, s.queue.length)} / ${s.queue.length}</span></div>
     <div class="progress"><div style="width:${pct}%"></div></div>
-    <section class="card" lang="ja"><div class="q">${esc(disp(v))}</div><div lang="fr">${back}</div></section>
-    <div class="sticky">${controls}</div>`);
+    <section class="card${typing ? ' compact' : ''}" lang="ja"><div class="q">${esc(disp(v))}</div><div lang="fr">${back}</div></section>
+    <div class="${typing ? 'typing' : 'sticky'}">${controls}</div>`);
   $app.querySelector('#quit').onclick = () => { ui.screen = s.ok + s.ko ? 'done' : 'home'; render(); };
   if (state.mode === 'clavier') {
     if (!s.revealed) {
       const inp = $app.querySelector('#ans');
-      inp.focus();
+      focusTop(inp);
       const check = () => { s.answer = inp.value.trim(); if (!s.answer) return; s.verdict = isCorrect(s.answer, v.fr); s.revealed = true; reviewScreen(); };
       $app.querySelector('#f').onsubmit = e => { e.preventDefault(); check(); };
       $app.querySelector('#check').onclick = check;
