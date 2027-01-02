@@ -173,6 +173,14 @@ function makeQcm(id) {
 const $app = document.getElementById('app');
 // iOS fait défiler la page à l'ouverture du clavier : on garde le haut de l'écran visible.
 function focusTop(el) { el.focus({ preventScroll: true }); window.scrollTo(0, 0); setTimeout(() => window.scrollTo(0, 0), 300); }
+// Résultat d'une réponse tapée au clavier : un encadré vert ou rouge bien visible.
+function resultBox(ok, typed, answerHtml) {
+  return ok
+    ? `<div class="res ok"><div class="t"><span class="ic">✓</span>Bien joué !</div>${answerHtml ? `<div class="ans">${answerHtml}</div>` : ''}</div>`
+    : `<div class="res ko"><div class="t"><span class="ic">✗</span>Pas encore</div>
+      ${typed ? `<div class="line">Tu as écrit : <s>${esc(typed)}</s></div>` : ''}
+      ${answerHtml ? `<div class="line">La bonne réponse :</div><div class="ans">${answerHtml}</div>` : ''}</div>`;
+}
 function h(html) { $app.innerHTML = html; window.scrollTo(0, 0); }
 function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function fmtWhen(t) {
@@ -204,6 +212,18 @@ function estimateTotalBlocs() {
   const covered = new Set(done.flatMap(blocWords).filter(id => id.startsWith('v')));
   return done.length + Math.ceil((n5 - covered.size) / MOTS_PAR_BLOC);
 }
+// Mots ajoutés avant les blocs (leçon 1 de Genki, octobre) : retirés une fois, à la demande de Juliette (janvier 2027).
+// On garde les mots d'un bloc fait, les mots perso et tout ce qui a été ajouté depuis l'arrivée des blocs.
+const BLOCS_START = Date.UTC(2026, 11, 31, 21, 0);
+function dropOldWords() {
+  if (state.oldDropped) return;
+  for (const [id, c] of Object.entries(state.cards)) {
+    if (isKanjiCard(id) || BY_ID[id]?.custom || c.added >= BLOCS_START) continue;
+    if (BLOC_OF[id] && blocDone(BLOC_OF[id])) continue;
+    delete state.cards[id];
+  }
+  state.oldDropped = true;
+}
 function home() {
   const now = Date.now();
   const due = dueIds().length;
@@ -232,10 +252,11 @@ function home() {
     dessin = `<h2>Tous les blocs prévus sont faits</h2><div class="muted">Les blocs suivants arrivent bientôt.</div>`;
   }
   const revCls = blocFirst ? '' : 'primary';
+
   let revision;
   if (due) {
     revision = `<div class="row" style="align-items:flex-end"><div style="flex:none" class="count">${due}</div><div>${due === 1 ? 'mot à revoir' : 'mots à revoir'} aujourd'hui</div></div>
-      <div class="muted">Des mots déjà appris (Genki, blocs faits) qui reviennent juste avant que tu les oublies.</div>
+      <div class="muted">Des mots de tes blocs déjà faits qui reviennent juste avant que tu les oublies.</div>
       <button class="${revCls}" data-start>Réviser ${due === 1 ? 'le mot' : `les ${due} mots`}</button>`;
   } else if (total) {
     revision = `<h2>Rien à revoir 🎉</h2>
@@ -333,7 +354,7 @@ function recallScreen() {
   const d = b.dessin.find(x => x.id === id);
   const kb = state.mode === 'clavier';
   const pct = Math.round(100 * r.i / r.items.length);
-  const back = r.revealed ? `<div class="q">${esc(disp(v))}</div>${first(v.kana) !== disp(v) ? `<div class="kana">${esc(first(v.kana))}</div>` : ''}` : '';
+  const back = r.revealed && !(kb && r.verdict !== null) ? `<div class="q">${esc(disp(v))}</div>${first(v.kana) !== disp(v) ? `<div class="kana">${esc(first(v.kana))}</div>` : ''}` : '';
   let controls;
   if (!r.revealed) {
     controls = kb ? `
@@ -342,21 +363,21 @@ function recallScreen() {
       : `<button class="primary" id="show">Voir le mot</button>`;
   } else if (kb && r.verdict !== null) {
     controls = `
-      <div class="verdict ${r.verdict ? 'ok' : 'ko'}">${r.verdict ? 'Correct' : `Pas tout à fait${r.answer ? ` : « ${esc(r.answer)} »` : ''}`}</div>
-      ${r.verdict ? '' : '<button class="link" id="override">J\'avais raison</button>'}
-      <button class="primary" id="next">Continuer</button>`;
+      ${resultBox(r.verdict, r.answer, `<span class="jp">${esc(disp(v))}</span>${first(v.kana) !== disp(v) ? ` <span class="kana-s">${esc(first(v.kana))}</span>` : ''}`)}
+      ${r.verdict ? '' : '<button class="link" id="override" style="align-self:center">J\'avais raison</button>'}
+      <button class="${r.verdict ? 'ok' : 'primary'}" id="next">Continuer</button>`;
   } else {
     controls = `<div class="row"><button class="ko" id="no">Pas encore</button><button class="ok" id="yes">Je savais</button></div>`;
   }
   h(`
     <div class="top"><button class="link" id="quit">‹ Arrêter</button>${r.revealed ? '' : modeBtn()}<span class="muted" style="text-align:right">Rappel bloc ${r.n}${r.practice ? ' (entraînement)' : ''} · ${r.i + 1} / ${r.items.length}</span></div>
     <div class="progress"><div style="width:${pct}%"></div></div>
-    <section class="card${kb && !r.revealed ? ' compact' : ''}">
+    <section class="card${kb ? ' compact' : ''}">
       <div class="fr" style="font-size:30px">${esc(v.fr)}</div>
       ${d ? `<div class="muted">${r.hint || r.revealed ? `Dans ta scène : ${esc(d.role)}` : '<button class="link" id="hint">Indice : son rôle dans la scène</button>'}</div>` : '<div class="muted">Mot en cartes</div>'}
       <div lang="ja">${back}</div>
     </section>
-    <div class="${kb && !r.revealed ? 'typing' : 'sticky'}">${controls}</div>`);
+    <div class="${kb && (!r.revealed || r.verdict !== null) ? 'typing' : 'sticky'}">${controls}</div>`);
   $app.querySelector('#quit').onclick = () => {
     if (r.i && !r.practice && !confirm('Arrêter le rappel ? Le bloc ne sera pas validé.')) return;
     ui.screen = 'bloc'; render();
@@ -589,13 +610,13 @@ function reviewScreen() {
       <div class="fr">${esc(v.fr)}</div>
       <div class="muted">${BLOC_OF[id] ? `Bloc ${BLOC_OF[id]}` : v.custom ? 'Mot perso' : v.l ? `Genki leçon ${v.l}` : 'Liste N5'}</div>` : '';
   // En mode clavier, le mot et le champ restent en haut de l'écran pour rester visibles au-dessus du clavier.
-  const typing = state.mode === 'clavier' && !s.revealed;
+  const typing = state.mode === 'clavier';
   let controls;
   if (state.mode === 'clavier') {
     controls = s.revealed ? `
-      <div class="verdict ${s.verdict ? 'ok' : 'ko'}">${s.verdict ? 'Correct' : `Pas tout à fait${s.answer ? ` : « ${esc(s.answer)} »` : ''}`}</div>
-      ${s.verdict ? '' : '<button class="link" id="override">J\'avais raison</button>'}
-      <button class="primary" id="next">Continuer</button>` : `
+      ${resultBox(s.verdict, s.answer, '')}
+      ${s.verdict ? '' : '<button class="link" id="override" style="align-self:center">J\'avais raison</button>'}
+      <button class="${s.verdict ? 'ok' : 'primary'}" id="next">Continuer</button>` : `
       <form id="f"><input type="text" id="ans" placeholder="Traduction en français" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></form>
       <div class="row"><button id="idk">Je ne sais pas</button><button class="primary" id="check">Valider</button></div>`;
   } else {
@@ -728,6 +749,7 @@ async function init() {
   BLOCS = blo.blocs;
   for (const b of BLOCS) for (const id of blocWords(b)) BLOC_OF[id] = BLOC_OF[id] || b.n;
   for (const id of Object.keys(state.cards)) if (!isKanjiCard(id) && !BY_ID[id]) delete state.cards[id];
+  dropOldWords();
   save();
   render();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
