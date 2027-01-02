@@ -87,3 +87,15 @@ select { width: 100%; font: inherit; padding: 14px; border-radius: 14px; border:
 .done-pill { display: inline-block; background: var(--ok); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 14px; font-weight: 600; }
 .foot { display: flex; justify-content: space-around; border-top: 1px solid var(--line); padding-top: 10px; margin-top: auto; }
 .foot button.link { font-size: 15px; }
+/* Résultat d'une réponse tapée */
+.res { border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+.res.ok { background: color-mix(in srgb, var(--ok) 14%, var(--card)); border: 2px solid var(--ok); }
+.res.ko { background: color-mix(in srgb, var(--ko) 12%, var(--card)); border: 2px solid var(--ko); }
+.res .t { font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+.res.ok .t { color: var(--ok); } .res.ko .t { color: var(--ko); }
+.res .ic { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 20px; flex: none; }
+.res.ok .ic { background: var(--ok); } .res.ko .ic { background: var(--ko); }
+.res .line { font-size: 16px; }
+.res .ans { font-family: var(--jp); font-size: 26px; font-weight: 600; }
+.res .kana-s { font-size: 18px; color: var(--muted); font-weight: 400; }
+.res s { color: var(--muted); }
